@@ -36,14 +36,8 @@ const CO = {
 };
 
 const PRESETS = {
-  mansion_1k: { label: "🏢 マンション(1K)", items: [{ name: "一般廃棄物（可燃ごみ）", qty: "", price: "", remarks: "週6回収（月〜土）" }], freq: "週6回（月〜土）", time: "24:00〜8:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル・プラスチック類","ダンボール・シュレッター・古紙"], note: "・月額でのお見積金額となります。\n・週6回普通ごみ・プラスチック類・段ボール・古紙類回収可能です。\n・粗大ごみ等の回収は別途お見積りとなります。" },
-  mansion_ldk: { label: "🏢 マンション(LDK)", items: [{ name: "一般廃棄物（可燃ごみ）", qty: "", price: "", remarks: "週6回収" }], freq: "週6回（月〜土）", time: "24:00〜8:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル・プラスチック類","ダンボール・シュレッター・古紙"], note: "・月額でのお見積金額となります。\n・資源ごみは専用リサイクル車両で回収いたします。" },
-  restaurant: { label: "🍽 飲食店", items: [{ name: "事業系一般廃棄物（生ごみ・紙くず等）", qty: "1", price: "", remarks: "" }], freq: "月曜日〜土曜日", time: "24:00〜6:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル","ダンボール・シュレッター・古紙"], note: "" },
-  office: { label: "🏬 オフィス", items: [{ name: "事業系一般廃棄物", qty: "1", price: "", remarks: "" }], freq: "月曜日〜土曜日", time: "24:00〜8:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル","ダンボール・シュレッター・古紙"], note: "" },
-  minpaku: { label: "🏠 民泊", items: [{ name: "事業系一般廃棄物", qty: "", price: "", remarks: "" }], freq: "月〜土（収集日相談可）", time: "23:00〜6:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル（再生資源化物）","ダンボール・シュレッター・古紙（再生資源化物）"], note: "" },
-  school: { label: "🏫 学校・保育", items: [{ name: "事業系一般廃棄物処理業務", qty: "12ヵ月", price: "", remarks: "年額" }], freq: "月曜日〜金曜日", time: "午前中", hol: "", extras: [], note: "" },
-  spot: { label: "🚛 スポット", items: [{ name: "残置物処分費", qty: "1", price: "", remarks: "" }], freq: "応相談", time: "応相談", hol: "", extras: [], note: "" },
-  blank: { label: "📄 白紙", items: [{ name: "", qty: "", price: "", remarks: "" }], freq: "", time: "", hol: "", extras: [], note: "" },
+  regular: { label: "♻️ 定期ごみ回収", items: [{ name: "事業系一般廃棄物", qty: "", price: "", remarks: "" }], freq: "月曜日〜土曜日", time: "24:00〜8:00", hol: "毎週日曜日、12/31〜1/4", extras: ["ビン・カン・ペットボトル","ダンボール・シュレッター・古紙"], note: "・月額でのお見積金額となります。" },
+  spot: { label: "🚛 スポット回収", items: [{ name: "残置物処分費", qty: "1", price: "", remarks: "" }], freq: "応相談", time: "応相談", hol: "", extras: [], note: "" },
 };
 
 const now = new Date();

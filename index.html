@@ -65,6 +65,26 @@ try {
   if (_raw) { INITIAL_D = { ...INITIAL_D_BASE, ...JSON.parse(decodeURIComponent(escape(atob(_raw)))) }; INITIAL_STEP = "edit"; }
 } catch(e) { console.warn('param d parse error', e); }
 
+const HISTORY_KEY = 'estimate_history';
+const getHistory = () => { try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch(e) { return []; } };
+const saveToHistory = (d, tot) => {
+  try {
+    const list = getHistory();
+    list.unshift({
+      id: Date.now().toString() + Math.random().toString(36).slice(2,6),
+      savedAt: new Date().toISOString(),
+      clientName: d.clientName || '(宛名なし)',
+      siteName: d.siteName || '',
+      tot: tot,
+      data: d,
+    });
+    if (list.length > 50) list.length = 50;
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+  } catch(e) { console.warn('history save error', e); }
+};
+const deleteHistory = id => { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(getHistory().filter(e => e.id !== id))); } catch(e) {} };
+const clearHistory = () => { try { localStorage.removeItem(HISTORY_KEY); } catch(e) {} };
+
 function buildHTML(d) {
   const sub = d.items.reduce((s,i) => s + (Number(i.price)*(Number(i.qty)||1)||0), 0);
   const tax = Math.floor(sub * 0.1);
@@ -162,6 +182,7 @@ ${d.note?`<div class="notes">${d.note}</div>`:""}
 function App() {
   const [step, setStep] = useState(INITIAL_STEP);
   const [d, setD] = useState(INITIAL_D);
+  const [history, setHistory] = useState(() => getHistory());
   const SALES = ["木村","原田","藤川","古川"];
 
   const set = (k, v) => setD(p => ({ ...p, [k]: v }));
@@ -184,6 +205,8 @@ function App() {
   };
 
   const doPDF = () => {
+    saveToHistory(d, tot);
+    setHistory(getHistory());
     const html = buildHTML(d);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -221,6 +244,39 @@ function App() {
             }}>{p.label}</button>
           ))}
         </div>
+        <button onClick={() => setStep("history")} style={{ width:"100%",marginTop:"14px",padding:"14px",background:"#fff",border:"1.5px solid "+G,borderRadius:"14px",fontSize:"14px",fontWeight:"600",color:G,cursor:"pointer" }}>📋 履歴から選ぶ ({history.length})</button>
+      </div>
+    </div>
+  );
+
+  if (step === "history") return (
+    <div style={{ background:"#f4f3ee",minHeight:"100vh" }}>
+      <div style={{ background:G,color:"#fff",padding:"10px 16px",display:"flex",justifyContent:"space-between",alignItems:"center",position:"sticky",top:0,zIndex:10 }}>
+        <button onClick={() => setStep("select")} style={{ background:"none",border:"none",color:"#fff",fontSize:"15px",cursor:"pointer" }}>← 戻る</button>
+        <b>📋 履歴</b>
+        {history.length > 0
+          ? <button onClick={() => { if(window.confirm('履歴を全て削除しますか？')) { clearHistory(); setHistory([]); } }} style={{ background:"transparent",border:"1px solid #fff",color:"#fff",borderRadius:"6px",padding:"4px 10px",fontSize:"11px",cursor:"pointer" }}>全削除</button>
+          : <span style={{ width:"56px" }} />
+        }
+      </div>
+      <div style={{ padding:"12px 16px" }}>
+        {history.length === 0
+          ? <div style={{ textAlign:"center",color:"#888",padding:"40px 20px",fontSize:"13px",lineHeight:1.8 }}>まだ履歴がありません<br />PDF出力すると自動で保存されます</div>
+          : history.map(e => {
+              const dt = e.savedAt.slice(0,10).replace(/-/g,'/') + ' ' + e.savedAt.slice(11,16);
+              return (
+                <div key={e.id} style={{ background:"#fff",borderRadius:"10px",padding:"12px",marginBottom:"8px",display:"flex",alignItems:"center",gap:"10px",boxShadow:"0 1px 4px rgba(0,0,0,0.05)" }}>
+                  <div onClick={() => { setD({ ...INITIAL_D_BASE, ...e.data }); setStep("edit"); }} style={{ flex:1,cursor:"pointer" }}>
+                    <div style={{ fontSize:"11px",color:"#888" }}>{dt}</div>
+                    <div style={{ fontSize:"14px",fontWeight:"700",color:G,marginTop:"2px" }}>{e.clientName}</div>
+                    {e.siteName && <div style={{ fontSize:"12px",color:"#666",marginTop:"1px" }}>{e.siteName}</div>}
+                    <div style={{ fontSize:"14px",fontWeight:"700",color:G,marginTop:"4px" }}>¥{fmt(e.tot)}</div>
+                  </div>
+                  <button onClick={ev => { ev.stopPropagation(); if(window.confirm('この履歴を削除しますか？')) { deleteHistory(e.id); setHistory(getHistory()); } }} style={{ background:"#ff5252",color:"#fff",border:"none",borderRadius:"6px",padding:"6px 10px",fontSize:"12px",cursor:"pointer" }}>×</button>
+                </div>
+              );
+            })
+        }
       </div>
     </div>
   );

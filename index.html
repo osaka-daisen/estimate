@@ -52,6 +52,19 @@ const fmt = n => {
   return num < 0 ? "△" + Math.abs(num).toLocaleString("ja-JP") : num.toLocaleString("ja-JP");
 };
 
+const INITIAL_D_BASE = {
+  date: defDate, clientName: "", clientSuffix: "様御中", contactPerson: "",
+  siteName: "", siteAddress: "", tradeMethod: "通常取引", validUntil: "",
+  salesPerson: "木村",
+  items: [{ name: "", qty: "", price: "", remarks: "" }],
+  freq: "", time: "", hol: "", extras: [], note: "",
+};
+let INITIAL_D = INITIAL_D_BASE, INITIAL_STEP = "select";
+try {
+  const _raw = new URL(window.location.href).searchParams.get('d');
+  if (_raw) { INITIAL_D = { ...INITIAL_D_BASE, ...JSON.parse(decodeURIComponent(escape(atob(_raw)))) }; INITIAL_STEP = "edit"; }
+} catch(e) { console.warn('param d parse error', e); }
+
 function buildHTML(d) {
   const sub = d.items.reduce((s,i) => s + (Number(i.price)*(Number(i.qty)||1)||0), 0);
   const tax = Math.floor(sub * 0.1);
@@ -147,14 +160,8 @@ ${d.note?`<div class="notes">${d.note}</div>`:""}
 }
 
 function App() {
-  const [step, setStep] = useState("select");
-  const [d, setD] = useState({
-    date: defDate, clientName: "", clientSuffix: "様御中", contactPerson: "",
-    siteName: "", siteAddress: "", tradeMethod: "通常取引", validUntil: "",
-    salesPerson: "木村",
-    items: [{ name: "", qty: "", price: "", remarks: "" }],
-    freq: "", time: "", hol: "", extras: [], note: "",
-  });
+  const [step, setStep] = useState(INITIAL_STEP);
+  const [d, setD] = useState(INITIAL_D);
   const SALES = ["木村","原田","藤川","古川"];
 
   const set = (k, v) => setD(p => ({ ...p, [k]: v }));

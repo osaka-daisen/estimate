@@ -32,6 +32,7 @@ const CO = {
   name: "大 泉 衛 生　株式会社",
   zip: "〒546-0032", addr: "大阪市東住吉区東田辺3-26-31",
   tel: "TEL 06-6696-6789", fax: "FAX 06-6696-0234",
+  sakaiZip: "〒590-0012", sakaiAddr: "堺市堺区浅香山町3丁4番12号", sakaiTel: "TEL 072-240-3841",
   lic1: "大阪市許可番号　第003-123号",
   lic2: "堺市許可番号　第99号",
   lic3: "大阪府産業廃棄物収集運搬　許可番号 第02700173953号",
@@ -149,6 +150,8 @@ ${d.contactPerson?`<div style="margin-top:2px;font-size:10px">ご担当者様　
 <div class="co-text">
 本店　${CO.zip}${CO.addr}<br>
 ${CO.tel}   ${CO.fax}<br>
+堺事務所　${CO.sakaiZip}${CO.sakaiAddr}<br>
+${CO.sakaiTel}<br>
 <div class="lic">（${CO.lic1}）<br>（${CO.lic2}）<br>（${CO.lic3}）<br>${CO.inv}</div>
 <div class="co">${CO.name}</div>
 <div style="margin-top:2px;font-size:10px">担当者　${d.salesPerson||""}</div>
@@ -305,7 +308,7 @@ function App() {
               <div style={{ position:"relative",display:"inline-block" }}>
                 <img src={STAMP} alt="印" style={{ position:"absolute",top:"46%",right:0,transform:"translateY(-50%)",width:"62px",height:"62px",opacity:0.38,zIndex:2,pointerEvents:"none" }} />
                 <div style={{ position:"relative",zIndex:1 }}>
-                  本店　{CO.zip}{CO.addr}<br />{CO.tel}<br />
+                  本店　{CO.zip}{CO.addr}<br />{CO.tel}<br />堺事務所　{CO.sakaiZip}{CO.sakaiAddr}<br />{CO.sakaiTel}<br />
                   <span style={{ fontSize:"7px" }}>（{CO.lic1}）<br />（{CO.lic2}）<br />（{CO.lic3}）<br />{CO.inv}</span><br />
                   <span style={{ fontSize:"11px",fontWeight:"bold",letterSpacing:"1px" }}>{CO.name}</span><br />
                   <span style={{ fontSize:"9px" }}>担当者　{d.salesPerson}</span>

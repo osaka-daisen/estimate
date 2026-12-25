@@ -8,6 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>大泉衛生 見積書作成</title>
+<script src="https://osaka-daisen.github.io/daisen-tools/doclog.js" data-tool="見積書作成"></script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,6 +47,16 @@ const PRESETS = {
 
 const now = new Date();
 const defDate = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日`;
+
+/** PDFを保存したときのファイル名。「見積書_株式会社ABC_20261225」の形にする。
+    以前はツール名や宛名だけで、あとから探せなかった。 */
+function docFileName(d) {
+  const m = String(d.date || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+  const ymd = m ? m[1] + String(m[2]).padStart(2, "0") + String(m[3]).padStart(2, "0")
+                : (window.DocLog ? DocLog.today() : "");
+  return ["見積書", (d.clientName || "新規"), ymd]
+    .filter(Boolean).join("_").replace(/[\\/:*?"<>|]/g, "");
+}
 const fmt = n => {
   if (!n && n !== 0) return "";
   const num = Number(n);
@@ -97,7 +108,7 @@ function buildHTML(d) {
   const blank = Array(Math.max(0,10-d.items.length)).fill('<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>').join("");
   const ext = d.extras.filter(Boolean).map(e=>`<tr><td class="lb">収集品目</td><td colspan="3">${e}</td></tr>`).join("");
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>見積書_${d.clientName||"新規"}</title>
+<title>${docFileName(d)}</title>
 <style>
 @page{size:A4;margin:14mm 12mm}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -209,6 +220,15 @@ function App() {
 
   const doPDF = () => {
     saveToHistory(d, tot);
+    // 全員で見られる作成履歴にも残す（この端末だけでなく共有シートへ）
+    if (window.DocLog) {
+      DocLog.record({
+        type: "見積書",
+        client: d.clientName,
+        subject: (d.items[0] && d.items[0].name) || "",
+        amount: tot
+      });
+    }
     setHistory(getHistory());
     const html = buildHTML(d);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -217,7 +237,7 @@ function App() {
     if (!w) {
       const a = document.createElement("a");
       a.href = url;
-      a.download = "見積書_" + (d.clientName || "新規") + ".html";
+      a.download = docFileName(d) + ".html";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
